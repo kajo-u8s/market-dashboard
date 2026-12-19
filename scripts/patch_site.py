@@ -376,7 +376,7 @@ BACKTEST_HTML = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__f
 BTNOTE_RE = re.compile(r'<div id="btnote".*?</div>', re.S)
 BT_ROW_RE = re.compile(r'<tr><td>(固定定額|主動)</td><td>([\d,]+)</td><td>[\d,]+</td>'
                        r'<td>([+-]?[\d.]+)%</td><td[^>]*>([+-]?[\d.]+)%</td><td>([+-]?[\d.]+)%</td></tr>')
-VERDICT_P_RE = re.compile(r'<h2>進場分數\s*\d+</h2><p>.*?</p>', re.S)
+VERDICT_P_RE = re.compile(r'<h2>進場分數\s*\d+(?:\.\d+)?</h2><p>.*?</p>', re.S)
 PREMARKET_DIV_RE = re.compile(r'<div id="premarket".*?</div>', re.S)
 
 

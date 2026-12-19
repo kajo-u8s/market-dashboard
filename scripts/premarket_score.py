@@ -41,7 +41,7 @@ DELTA_CAP = 12   # 偏移上下限，避免暴衝
 
 PREMARKET_RE = re.compile(r'<div id="premarket".*?</div>', re.S)
 # 主分數區塊：<h2>進場分數 NN</h2><p>……</p>
-VERDICT_RE = re.compile(r'(<h2>進場分數\s*\d+</h2><p>.*?</p>)', re.S)
+VERDICT_RE = re.compile(r'(<h2>進場分數\s*\d+(?:\.\d+)?</h2><p>.*?</p>)', re.S)
 
 
 def _get(url):
