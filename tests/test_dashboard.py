@@ -1,0 +1,52 @@
+# -*- coding: utf-8 -*-
+import json
+import os
+import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import dashboard  # noqa: E402
+
+
+def _fake():
+    result = {"composite": 40.0, "band": "恐慌觀望區", "action": "市場在怕。", "band_reason": "panic",
+              "band_orig": "偏熱謹慎區", "band_reason_why": "距高點 -23%",
+              "advice": {"action": "定額照扣", "why": "沒有訊號。", "rule": None, "mult": 1.0},
+              "pillars": [{"key": "fear", "name": "恐慌與情緒", "score": 58, "weight": 16, "light": "green", "n": 1},
+                          {"key": "trend", "name": "趨勢", "score": 55, "weight": 0, "light": "amber", "n": 1}],
+              "n_indicators": 1}
+    inds = [{"key": "vix", "name": "VIX", "category": "fear", "score": 60, "light": "green",
+             "value_display": "17.4", "note": "n", "series": [1, 2, 3]}]
+    meta = {"generated_at": "2026-12-20 08:00"}
+    return result, inds, meta
+
+
+def test_home_leads_with_advice():
+    r, i, m = _fake()
+    html = dashboard.render(r, i, [], m)
+    assert "今天怎麼做" in html and "定額照扣" in html
+    assert html.index("今天怎麼做") < html.index("<h2>進場分數")
+
+
+def test_home_has_no_pillar_cards_or_multiplier():
+    r, i, m = _fake()
+    html = dashboard.render(r, i, [], m)
+    assert 'id="sec-fear"' not in html
+    assert "倍數" not in html and "加碼" not in html.split("<script>const DASH")[0]
+
+
+def test_home_keeps_dash_keys():
+    r, i, m = _fake()
+    html = dashboard.render(r, i, [], m)
+    d = json.loads(re.search(r"const DASH=(\{.*?\});</script>", html).group(1))
+    for k in ("composite", "band", "band_reason", "advice", "indicators", "score_history"):
+        assert k in d
+    assert re.search(r"<h2>進場分數 \d+(\.\d+)?</h2><p>", html)   # 網站 patch_site / 盤前分數依賴
+
+
+def test_details_has_pillars():
+    r, i, m = _fake()
+    html = dashboard.render_details(r, i, m)
+    assert 'id="sec-fear"' in html
+    assert "回測無預測力" in html

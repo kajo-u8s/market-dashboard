@@ -23,10 +23,11 @@ import json
 import os
 import sys
 
-try:
-    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
-except Exception:
-    pass
+if __name__ == "__main__":      # 只在直接執行時換 stdout；被 import（pytest、advice）時不動
+    try:
+        sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
+    except Exception:
+        pass
 
 import config as cfg
 import sources as src
@@ -188,6 +189,11 @@ def run():
         results[sym] = {"label": label, "rows": rows, "keys": keys}
 
     try:
+        write_advice_backtest(master, sig, tw_map, spy_map, pillar_hist)
+    except Exception as e:                     # noqa: BLE001 — 建議評估失敗不擋回測報告
+        log("建議規則評估略過：%s" % str(e)[:160])
+
+    try:
         validation = score_validation(sig)
     except Exception as e:                     # noqa: BLE001 — 體檢失敗不擋回測報告
         validation = None
@@ -213,6 +219,41 @@ def run():
             log("已發佈回測報告到 GitHub Pages：%sbacktest.html" % publish.pages_url())
         except Exception as e:
             log("回測報告發佈失敗（不影響本機檔案）：%s" % str(e)[:140])
+
+
+# ---------------- 今日建議的規則評估（advice.py） ----------------
+def write_advice_backtest(master, sig, tw_map, spy_map, pillar_hist):
+    """事先寫死的偏離規則 vs 無腦定額 → data/advice_backtest.json；支柱 6 個月 IC 判決一併寫入。"""
+    import advice
+    tw = sig.get("twii") or {}
+    closes = [(dt.datetime.fromtimestamp(t, dt.timezone.utc).date(), p)
+              for t, p in zip(tw.get("timestamps") or [], tw.get("close") or [], strict=False)]
+    dd = advice.dd_by_month(closes, master)
+    rules = {}
+    for name, label in advice.RULES.items():
+        trig = {k for k in master
+                if advice.triggered(name, dd.get(k), (pillar_hist.get(k) or {}).get("composite"))}
+        per = {}
+        for sym, amap in (("0050.TW", tw_map), ("SPY", spy_map)):
+            keys = [k for k in master if k in amap]
+            if len(keys) >= 12:
+                per[sym] = advice.evaluate_rule(keys, amap, trig, simulate)
+        rules[name] = {"label": label, "adopted": advice.adopt(per), "assets": per}
+        log("建議規則「%s」：%s（觸發 %s 個月）%s" % (
+            label, "採用" if rules[name]["adopted"] else "不採用",
+            "/".join(str(v["n_trigger"]) for v in per.values()),
+            "".join("｜%s 規則 %.1f%% vs 定額 %.1f%%" % (s, (v["irr_rule"] or 0) * 100, (v["irr_dca"] or 0) * 100)
+                    for s, v in per.items())))
+    pillars = advice.pillar_verdicts(pillar_hist, monthly_map(tw))
+    for pk, v in pillars.items():
+        log("支柱 %s：6 個月 IC 前半 %s、後半 %s → %s" % (
+            pk, "—" if v["ic1"] is None else "%+.2f" % v["ic1"],
+            "—" if v["ic2"] is None else "%+.2f" % v["ic2"],
+            "未驗證" if not v["verified"] else ("保留" if v["keep"] else "權重歸零")))
+    out = {"period": "%04d-%02d ~ %04d-%02d" % (master[0] + master[-1]),
+           "rules": rules, "pillars": pillars}
+    with open(cfg.ADVICE_BACKTEST, "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, indent=1)
 
 
 def print_summary(results):

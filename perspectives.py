@@ -190,7 +190,7 @@ def assess(result: Dict, indicators: List[Dict], regime: Optional[Dict],
     mono = []
     pct_txt = ""
     if result.get("calibrated"):
-        pct_txt = "，贏過歷史上 %.0f%% 的日子" % result.get("composite", 50)
+        pct_txt = "，比過去 %d 天中 %.0f%% 的日子更樂觀" % (result.get("calib_n", 0), result.get("composite", 50))
     band_quip = {
         "遍地黃金區": "數據難得這麼齊，該貪的時候不要慫——這種折扣不常有。",
         "機會偏多區": "數據偏買方，可以認真看，但認真看不等於歐印。",

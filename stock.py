@@ -1398,8 +1398,23 @@ def _embed_rec_backtest(s, esc):
     return "".join(parts)
 
 
+def _rec_record_line() -> str:
+    """名單下方一行實績（歷史模擬 6 個月 vs 0050）＋「多數人買 0050 就夠」。"""
+    txt = ""
+    try:
+        import rec_tracker
+        sm = rec_tracker.load_summary() or {}
+        if sm.get("n_sim") and sm.get("avg6") is not None and sm.get("bench6") is not None:
+            txt = "歷史模擬：持有 6 個月平均 %+.1f%%，同期 0050 %+.1f%%（%d 筆，樣本少）。" % (
+                sm["avg6"] * 100, sm["bench6"] * 100, sm["n_sim"])
+    except Exception:                                   # noqa: BLE001 — 沒有實績就只放提醒
+        txt = ""
+    return ('<div class="muted" style="font-size:12.5px;margin:-4px 0 10px;line-height:1.6">%s'
+            '<b>大多數人買 0050 就夠了</b>，這份名單給想多做功課的人。</div>' % txt)
+
+
 def render_stocks_page(recommendations, watchlist, universe, hot=None):
-    """產生 output/stocks.html：置頂最推薦潛力股 + 自選股完整卡片 + 全市場搜尋（輕量分）。"""
+    """產生 output/stocks.html：置頂長線強勢股名單 + 自選股完整卡片 + 全市場搜尋（輕量分）。"""
     from dashboard import _esc, nav, with_pwa
     recommendations = recommendations or []
     watchlist = sorted(watchlist or [], key=lambda r: r["score"], reverse=True)
@@ -1440,7 +1455,8 @@ def render_stocks_page(recommendations, watchlist, universe, hot=None):
                      '熱度每天實算：題材成員平均 20 日動能＋法人合計買超，平均動能 ≤+2%% 不算熱。'
                      '沒上榜的題材不是沒在追，是今天不夠熱。</div></div>' % _hs)
     if recommendations:
-        sections += _hdr("🔥 最推薦潛力股", "風口題材＋動能優先、法人真金白銀在買的（非投資建議，賠錢不要找我）")
+        sections += _hdr("📈 長線強勢股名單", "離一年高點最近的強勢股・持有 3–6 個月參考・非投資建議")
+        sections += _rec_record_line()
         sections += _grid(recommendations)
 
     # 📊 推薦回測（直接內嵌，不用點進去）

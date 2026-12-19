@@ -110,7 +110,8 @@ def publish_extra(filename: str, message: str) -> bool:
 def publish_site() -> str:
     """上傳儀表板 + （若有）回測報告 + 個股分頁。"""
     url = publish_html()
-    for fn, msg in (("backtest.html", "update backtest"), ("stocks.html", "update stocks"),
+    for fn, msg in (("backtest.html", "update backtest"), ("details.html", "update details"),
+                    ("stocks.html", "update stocks"),
                     ("universe.json", "update universe"),
                     ("news.html", "update news"), ("threads.html", "update threads"),
                     ("perspectives.html", "update perspectives"),

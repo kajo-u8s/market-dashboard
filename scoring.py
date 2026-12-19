@@ -159,3 +159,36 @@ def calibrate(raw: float):
     if n < getattr(_cfg, "CALIBRATION_MIN_DAYS", 120):
         return None, n
     return round(percentile_of(raw, hist), 1), n
+
+
+def rebuild_raw_history(weights, pillars_path=None, score_path=None) -> int:
+    """權重改了之後，用 history_pillars.csv 以新權重重算 history_score.csv 的 raw，
+    讓百分位校準前後同一把尺。沒有支柱紀錄的日子刪掉（main 的回測補值會用新權重補回）。
+    回傳重算的天數。"""
+    import csv
+    import os
+    pillars_path = pillars_path or os.path.join(_cfg.DATA_DIR, "history_pillars.csv")
+    score_path = score_path or _cfg.HISTORY_SCORE
+    days = {}
+    with open(pillars_path, encoding="utf-8", newline="") as f:
+        for r in csv.reader(f):
+            if len(r) >= 3:
+                try:
+                    days.setdefault(r[0], {})[r[1]] = float(r[2])
+                except ValueError:
+                    continue
+    contrast = getattr(_cfg, "COMPOSITE_CONTRAST", 1.0)
+    out = []
+    for d in sorted(days):
+        num = den = 0.0
+        for k, v in days[d].items():
+            w = weights.get(k, 0)
+            num += v * w
+            den += w
+        if den:
+            c = num / den
+            out.append((d, round(max(0.0, min(100.0, 50 + (c - 50) * contrast)), 1)))
+    with open(score_path, "w", encoding="utf-8", newline="") as f:
+        for d, v in out:
+            f.write("%s,%s\n" % (d, v))
+    return len(out)

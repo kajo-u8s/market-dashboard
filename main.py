@@ -300,6 +300,15 @@ def run(open_browser=False):
     except Exception as e:
         log("低分原因判斷略過：%s" % str(e)[:120])
 
+    # 今天該怎麼做：預設定額照扣，只有通過回測的規則才偏離（advice.py）
+    try:
+        import advice
+        result["advice"] = advice.for_today(yh, result["composite"], cfg.ADVICE_BACKTEST)
+    except Exception as e:
+        result["advice"] = {"action": "定額照扣", "why": "", "rule": None, "mult": 1.0}
+        log("今日建議計算略過：%s" % str(e)[:120])
+    log("今日建議：%s（%s）" % (result["advice"]["action"], result["advice"].get("rule") or "預設"))
+
     # 景氣循環（投資時鐘）
     cyc = cycle_mod.assess(ndc, cpi)
 
@@ -421,6 +430,12 @@ def run(open_browser=False):
                             regime=regime, cycle=cyc, forecast=fc, perspectives=persp)
     with open(cfg.OUTPUT_HTML, "w", encoding="utf-8") as f:
         f.write(html)
+    # 指標細節頁（首頁只留「今天怎麼做」，其餘移到這裡）
+    try:
+        with open(os.path.join(cfg.OUTPUT_DIR, "details.html"), "w", encoding="utf-8") as f:
+            f.write(dashboard.render_details(result, indicators, meta, regime=regime, cycle=cyc, forecast=fc))
+    except Exception as e:
+        log("指標細節頁產生略過：%s" % str(e)[:120])
     # 獨立的「🗣️ 觀點」分頁（三方辯論 + 結論）
     try:
         if persp:
@@ -433,6 +448,7 @@ def run(open_browser=False):
         with open(cfg.RAW_CACHE, "w", encoding="utf-8") as f:
             json.dump({"composite": result["composite"], "band": result["band"],
                        "band_reason": result.get("band_reason"),
+                       "advice": result.get("advice"),
                        "pillars": result["pillars"],
                        "indicators": [{"name": i["name"], "score": i["score"],
                                        "value": i["value_display"]} for i in indicators]},

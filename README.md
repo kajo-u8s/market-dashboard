@@ -1,7 +1,7 @@
 # Stock Tracker 引擎（engine-src）
 
 每天在本機 PC 跑的評分引擎。抓資料 → 算 0–100 進場分數 → 產生整站頁面 →
-用 GitHub API 推上 `stocktracker-tw/market-dashboard`（main），Pages 對外服務。
+用 GitHub API 推上 `kajo-u8s/stock-tracker`（main），Pages 對外服務。
 推上去之後 GitHub Action 會跑 `scripts/patch_site.py` 做最後保險（見網站 repo 的
 ARCHITECTURE.md）——**引擎輸出的頁面設計上就是最終版**，補丁層只是安全網。
 

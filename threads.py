@@ -7,7 +7,9 @@ import os
 
 import config as cfg
 
-URL = "https://stocktracker-tw.github.io/market-dashboard/"
+
+
+URL = cfg.SITE_URL
 
 POOL = [
     "散戶最愛在新聞一片看好、綠燈全亮時 all in，\n但那常是法人開始偷偷減碼的時候。\n"
@@ -42,17 +44,9 @@ def build_daily_post():
     if score is None:
         return None
     s = round(score)
-    if score >= 58:
-        take = "分數偏高，偏向可較積極地分批佈局。"
-    elif score < 42:
-        take = {
-            "panic": "分數偏低，原因是恐慌：別急著接刀，定額照扣、加碼等趨勢企穩。",
-            "weak": "分數偏低，原因是買盤轉弱：不追、不加碼，照原本節奏走。",
-        }.get(d.get("band_reason"), "分數偏低，偏謹慎：別追高，留點銀彈等更好的價位。")
-    else:
-        take = "中性，維持原本的定期定額節奏即可。"
-    return ("📊 今日台股進場分數 %d（%s）\n\n%s\n\n越高＝越適合分批加碼；越低＝越該保守。\n"
-            "完整數據 👉 %s\n⚠️ 非投資建議\n#台股 #進場時機 #定期定額" % (s, band, take, URL))
+    adv = d.get("advice") or {"action": "定額照扣", "why": ""}
+    return ("📊 今天怎麼做：%s\n\n%s\n\n市場溫度計 %d（%s）——描述市場狀態，不是買賣訊號。\n"
+            "完整數據 👉 %s\n⚠️ 非投資建議\n#台股 #定期定額" % (adv.get("action", "定額照扣"), adv.get("why", ""), s, band, URL))
 
 
 _CSS = """<style>
