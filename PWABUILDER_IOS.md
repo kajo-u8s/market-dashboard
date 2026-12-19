@@ -11,7 +11,7 @@
 
 ## 1. 產生 iOS 專案（在 PWABuilder 網站，免 Mac）
 1. 開 https://www.pwabuilder.com/
-2. 貼上網址：`https://stocktracker-tw.github.io/market-dashboard/`
+2. 貼上網址：`https://kajo-u8s.github.io/stock-tracker/`
 3. 按 **Start** → 它會幫你的 PWA 評分、列出可改進項目。
 4. 找到 **iOS** 卡片 → **Generate Package** → 下載 zip（裡面是一個 Xcode 專案）。
 

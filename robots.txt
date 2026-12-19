@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://stocktracker-tw.github.io/market-dashboard/sitemap.xml
+Sitemap: https://kajo-u8s.github.io/stock-tracker/sitemap.xml

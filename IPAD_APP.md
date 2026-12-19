@@ -39,7 +39,7 @@ import WebKit
 enum WebAction { case back, reload, home }
 
 struct ContentView: View {
-    private let home = URL(string: "https://stocktracker-tw.github.io/market-dashboard/")!
+    private let home = URL(string: "https://kajo-u8s.github.io/stock-tracker/")!
     @State private var progress = 0.0
     @State private var loading = false
     @State private var pending: WebAction?
@@ -180,7 +180,7 @@ enum Tab: String, CaseIterable, Identifiable {
     }
 
     var url: URL {
-        let base = "https://stocktracker-tw.github.io/market-dashboard/"
+        let base = "https://kajo-u8s.github.io/stock-tracker/"
         let file: String
         switch self {
         case .entry:  file = "index.html"

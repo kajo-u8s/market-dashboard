@@ -1,4 +1,4 @@
-# 系統地圖（market-dashboard）
+# 系統地圖（stock-tracker）
 
 一句話：**引擎在你 PC 上每天產生整站頁面推上來，這個 repo 負責對外服務＋最後保險。**
 

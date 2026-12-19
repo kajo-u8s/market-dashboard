@@ -14,7 +14,7 @@ from datetime import date
 
 import bands
 
-BASE = "https://stocktracker-tw.github.io/market-dashboard"
+BASE = "https://kajo-u8s.github.io/stock-tracker"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUTDIR = os.path.join(ROOT, "stock")
 ETFDIR = os.path.join(ROOT, "etf")
@@ -308,12 +308,36 @@ def mult_of(sc):
     return bands.mult(sc)
 
 
+ADVICE_RE = re.compile(r'"advice":\s*(\{[^{}]*\})')
+DEFAULT_ADVICE = {"action": "定額照扣", "mult": 1.0}
+
+
+def read_advice(html):
+    """從首頁內嵌的 DASH 讀「今天怎麼做」（引擎 advice.py）。讀不到＝定額照扣、倍數 1。"""
+    m = ADVICE_RE.search(html or "")
+    if not m:
+        return dict(DEFAULT_ADVICE)
+    try:
+        d = json.loads(m.group(1))
+        return {"action": str(d.get("action") or "定額照扣"), "mult": float(d.get("mult") or 1.0)}
+    except (ValueError, TypeError):
+        return dict(DEFAULT_ADVICE)
+
+
+def today_advice():
+    try:
+        return read_advice(open(os.path.join(ROOT, "index.html"), encoding="utf-8").read())
+    except OSError:
+        return dict(DEFAULT_ADVICE)
+
+
 def etf_page(meta, sc):
     code, name, kind, basis = meta
     code, name, basis = e(code), e(name), e(basis)
     broad = kind == "broad"
     zlabel = ZONES[zone(sc)] if sc is not None else "—"
-    mult = mult_of(sc) if sc is not None else 1.0
+    adv = today_advice()
+    mult = adv["mult"]
     if broad:
         frame = (f"{name}（{code}）追蹤的指數幾乎等於台股大盤，所以<b>今天的大盤進場分數"
                  f" {sc}（{zlabel}）可直接當這檔的大盤環境溫度計</b>。")
@@ -321,7 +345,7 @@ def etf_page(meta, sc):
         frame = (f"{name}（{code}）是高股息／主題型 ETF，成分與大盤不同，"
                  f"以下大盤分數 {sc}（{zlabel}）<b>僅供「市場環境」參考</b>，不代表這檔本身。")
     desc = (f"{name}（{code}）進場溫度：今天台股大盤進場分數 {sc}（{zlabel}）。"
-            f"分數高＝環境偏多可多扣、低＝保守。每日更新・非投資建議。")
+            f"今天的建議：{adv['action']}。每日更新・非投資建議。")
     title = f"{name}（{code}）定期定額進場時機 — Stock Tracker"
     canon = f"{BASE}/etf/{code}.html"
     return f"""<!DOCTYPE html>
@@ -368,7 +392,7 @@ b{{color:#1d5c9e}}
 
 <div class="card"><div class="h">💡 這個月該扣多少？</div>
 <div>平常每月定額 <input id="b" type="number" inputmode="numeric" placeholder="例 5000"> 元　→　今天建議 <b id="o" style="font-size:16px">—</b></div>
-<div style="margin-top:6px;color:#5b6d80;font-size:11.5px">今日倍數 {mult:g}x（分數高多扣、低少扣）。{'' if broad else '高股息 ETF 僅供環境參考。'}</div>
+<div style="margin-top:6px;color:#5b6d80;font-size:11.5px">今天的建議：<b>{e(adv['action'])}</b>。{'' if broad else '高股息 ETF 僅供環境參考。'}</div>
 <script>(function(){{var b=document.getElementById("b"),o=document.getElementById("o"),M={mult:g};
 try{{var s=localStorage.getItem("etfBase");if(s)b.value=s;}}catch(e){{}}
 function f(){{var v=parseFloat(b.value)||0;o.textContent=v?Math.round(v*M).toLocaleString()+" 元":"—";try{{localStorage.setItem("etfBase",b.value);}}catch(e){{}}}}
@@ -379,8 +403,8 @@ b.addEventListener("input",f);f();}})();</script></div>
 <div class="warn">⚠️ 進場分數反映台股大盤環境，僅供參考，<b>不構成投資建議、不預測漲跌</b>，投資前請自行評估風險。</div>
 
 <div class="card"><div class="h">怎麼用？</div><div class="t">
-定期定額最大的好處是「不用猜時機」。但如果你願意<b>在大盤分數高時多扣一點、低時少扣一點</b>，
-長期有機會降低成本、減少在高點重押。這不是叫你停扣或預測漲跌，而是把市場環境量化成一個溫度計。
+定期定額最大的好處是「不用猜時機」。回測顯示，<b>照分數高低加減碼長期沒有贏過固定定額</b>，
+所以預設就是每月照扣；只有通過回測的訊號出現時（例如大盤距一年高點跌逾 20%），這裡才會建議有閒錢多買一些。
 完整分數與指標見 <a href="../">Stock Tracker 首頁</a>，其他 ETF 見 <a href="./">ETF 一覽</a>。</div></div>
 
 <div class="foot">資料每日更新・非投資建議　｜　<a href="../">Stock Tracker</a></div>
@@ -394,7 +418,7 @@ def etf_hub(sc):
         f'<span class="k">{"廣基≈大盤" if k=="broad" else "高股息"}</span></li>'
         for c, n, k, _ in ETF_LIST)
     desc = ("熱門 ETF 定期定額進場時機：用每日台股大盤進場分數判斷 0050、006208、0056、"
-            "00878 等該不該多扣或少扣。廣基型 ETF 直接適用，高股息型供環境參考。非投資建議。")
+            "00878 等的每日市場溫度與今天的建議。廣基型 ETF 直接適用，高股息型供環境參考。非投資建議。")
     return f"""<!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -420,7 +444,7 @@ li a{{text-decoration:none;font-weight:600}}.k{{font-size:11px;color:#5b6d80}}
 </style></head><body><div class="wrap">
 <div style="font-size:13px;color:#5b6d80"><a href="../">Stock Tracker</a> ／ ETF 定期定額</div>
 <h1>ETF 定期定額進場時機</h1>
-<div class="meta">用每日台股大盤進場分數，判斷熱門 ETF 該多扣還是少扣・更新 {TODAY}</div>
+<div class="meta">每日台股大盤溫度與今天的建議（預設定額照扣）・更新 {TODAY}</div>
 <div class="now">📊 今天台股大盤進場分數 <b style="font-size:18px">{sc if sc is not None else "—"}</b>（{e(zlabel)}）
 　—　廣基型 ETF（0050、006208）直接適用；高股息型供市場環境參考。</div>
 <ul>{items}</ul>

@@ -43,7 +43,7 @@ WS_RE = re.compile(r"[ \t　]+")
 CUT = re.compile(
     r"(本集節目由|本集由|節目由.{0,12}贊助|贊助播出|贊助商|合作邀約|"
     r"業配|廣告|折扣碼|優惠碼|限定優惠|限時優惠|團購|"
-    r"原價|特價|售價|下單|購買連結|使用代碼)", re.I)
+    r"原價|特價|售價|下單|購買連結|使用代碼|優惠代碼|專屬優惠|\d+\s*折|下載.{0,12}APP|結帳時)", re.I)
 # 截斷之後還可能有零星的通路樣板
 NOISE = re.compile(
     r"(小額贊助|贊助|支持本節目|開啟小鈴鐺|訂閱|追蹤我|加入會員|"
@@ -51,7 +51,7 @@ NOISE = re.compile(
 
 
 def fetch(url, timeout=25):
-    req = urllib.request.Request(url, headers={"User-Agent": "stocktracker-tw/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "stock-tracker/1.0"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read()
 

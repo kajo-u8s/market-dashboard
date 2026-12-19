@@ -51,7 +51,7 @@
    - 若步驟 A-3 已選 Threads，這步可能已自動完成，直接看左側有沒有「Threads API」。
 2. 進入 Threads 的「**Settings / 使用案例**」設定頁，找到 **Redirect Callback URLs**（重新導向網址），填入：
    ```
-   https://stocktracker-tw.github.io/market-dashboard/
+   https://kajo-u8s.github.io/stock-tracker/
    ```
    - 這只是換 token 時的形式要求，內容不重要，但**一定要是 https 開頭**。儲存。
 3. **把自己加為測試者**（這步很容易漏，漏了會發不出文）：
@@ -121,8 +121,8 @@ repo → **Settings → Secrets and variables → Actions** → 右上「**New r
 2. 設定：
    - **Token name**：`threads-secret-updater`
    - **Expiration**：選最長（或 1 year，到期再換）
-   - **Resource owner**：選 `stocktracker-tw`
-   - **Repository access**：選「**Only select repositories**」→ 勾 `market-dashboard`
+   - **Resource owner**：選 `kajo-u8s`
+   - **Repository access**：選「**Only select repositories**」→ 勾 `stock-tracker`
    - **Permissions → Repository permissions** → 找到「**Secrets**」→ 設為「**Read and write**」
 3. 「**Generate token**」→ 複製那串 `github_pat_...`（只會顯示一次）。
 

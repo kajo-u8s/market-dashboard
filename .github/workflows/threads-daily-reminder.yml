@@ -53,8 +53,8 @@ jobs:
           curl -sS \
             -H "Title: $TITLE" \
             -H "Tags: chart_with_upwards_trend" \
-            -H "Click: https://stocktracker-tw.github.io/market-dashboard/threads.html" \
-            -H "Actions: view, 打開複製頁, https://stocktracker-tw.github.io/market-dashboard/threads.html" \
+            -H "Click: https://kajo-u8s.github.io/stock-tracker/threads.html" \
+            -H "Actions: view, 打開複製頁, https://kajo-u8s.github.io/stock-tracker/threads.html" \
             -d "$BODY" \
             "https://ntfy.sh/${NTFY_TOPIC}"
           echo "已推播到頻道：${NTFY_TOPIC}"

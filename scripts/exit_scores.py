@@ -35,7 +35,7 @@ UNIVERSE = os.path.join(ROOT, "universe.json")
 KEEP = 300                 # 保留的交易日數（200 日均線＋52 週高點要 252，多留一點給 RSI 收斂）
 MIN_DAYS = 60              # 引擎同一門檻：不足 60 天不給分
 FULL_DAYS = 252            # 少於這個天數的股票會被排進 Yahoo 回補
-UA = {"User-Agent": "Mozilla/5.0 (stocktracker-tw exit scores)"}
+UA = {"User-Agent": "Mozilla/5.0 (stock-tracker exit scores)"}
 
 # 旗標（頁面依此組文字；順序與引擎訊號一致）
 F_BELOW50, F_NEAR50, F_BELOW200, F_BEAR, F_HIGHFALL, F_RSIFADE, F_DD52, F_CHIPS = (

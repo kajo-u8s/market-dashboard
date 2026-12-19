@@ -1,7 +1,7 @@
 # Threads 內容策略 — Stock Tracker 進場時機儀表板
 
 > 一句話定位：**「把恐慌、估值、籌碼、景氣循環幾十項指標，壓成一個 0–100 進場分數。台股美股、每天更新、免費。」**
-> 連結：https://stocktracker-tw.github.io/market-dashboard/
+> 連結：https://kajo-u8s.github.io/stock-tracker/
 > 每篇結尾固定加：`⚠️ 非投資建議`
 
 ---
@@ -54,7 +54,7 @@ Threads 只露出前 1–2 行，第一句要讓人停下來。常用模板：
 分數偏低，偏謹慎：別追高，留點銀彈等更好的價位。
 越高＝越適合分批加碼；越低＝越該保守。
 
-完整數據 👉 https://stocktracker-tw.github.io/market-dashboard/
+完整數據 👉 https://kajo-u8s.github.io/stock-tracker/
 ⚠️ 非投資建議
 #台股 #進場時機 #定期定額
 ```
@@ -67,7 +67,7 @@ Threads 只露出前 1–2 行，第一句要讓人停下來。常用模板：
 這種「大家還在怕、數據已轉強」的時候，通常最舒服。
 
 你今天是加碼還是繼續等？👇
-👉 https://stocktracker-tw.github.io/market-dashboard/
+👉 https://kajo-u8s.github.io/stock-tracker/
 ⚠️ 非投資建議
 ```
 
@@ -78,7 +78,7 @@ Threads 只露出前 1–2 行，第一句要讓人停下來。常用模板：
 不是叫你殺，是提醒你：今天不是追高的日子。
 分數會跳，是因為它同時看恐慌、估值、籌碼三件事，
 任何一個惡化都會反映出來。
-👉 https://stocktracker-tw.github.io/market-dashboard/
+👉 https://kajo-u8s.github.io/stock-tracker/
 ⚠️ 非投資建議
 ```
 
@@ -91,7 +91,7 @@ Threads 只露出前 1–2 行，第一句要讓人停下來。常用模板：
 歷史上這種「法人冷靜、散戶上頭」的背離，
 往往是短線過熱的訊號之一。
 我把這個背離做成一個指標，每天更新。
-👉 https://stocktracker-tw.github.io/market-dashboard/
+👉 https://kajo-u8s.github.io/stock-tracker/
 ⚠️ 非投資建議
 ```
 
@@ -112,7 +112,7 @@ Threads 只露出前 1–2 行，第一句要讓人停下來。常用模板：
 歷史上這裡通常還能走，但要開始注意「估值過熱」。
 
 我把景氣循環做成一個時鐘，搭配進場分數一起看。
-👉 https://stocktracker-tw.github.io/market-dashboard/
+👉 https://kajo-u8s.github.io/stock-tracker/
 ⚠️ 非投資建議
 ```
 
@@ -125,7 +125,7 @@ Threads 只露出前 1–2 行，第一句要讓人停下來。常用模板：
 我做了一個「噴發 / 泡沫偵測」，量化現在這波是健康還是上頭。
 
 現在的讀數：偏熱，但還沒到歷史極端。
-👉 https://stocktracker-tw.github.io/market-dashboard/
+👉 https://kajo-u8s.github.io/stock-tracker/
 ⚠️ 非投資建議
 ```
 
@@ -164,7 +164,7 @@ VIX、融資餘額、騰落線、估值分位……全部壓成一個數字。
 壓成一個 0–100 分數。
 
 台股美股、上市上櫃、每天自動更新、免費、手機離線也能看。
-👉 https://stocktracker-tw.github.io/market-dashboard/
+👉 https://kajo-u8s.github.io/stock-tracker/
 ⚠️ 非投資建議
 ```
 **F2（功能介紹輪播）**
@@ -176,7 +176,7 @@ VIX、融資餘額、騰落線、估值分位……全部壓成一個數字。
 ④ AI 噴發／泡沫偵測
 ⑤ 1900+ 個股搜尋（上市+上櫃）
 ⑥ 策略回測
-全部免費 👉 https://stocktracker-tw.github.io/market-dashboard/
+全部免費 👉 https://kajo-u8s.github.io/stock-tracker/
 ```
 
 ### 支柱 G — 互動提問 / 投票（衝留言）

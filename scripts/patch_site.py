@@ -424,6 +424,8 @@ def patch_btnote(html):
         return html, False
     orig = html
     html = BTNOTE_RE.sub('', html)
+    if 'id="advice"' in html:         # 新首頁自帶「這個建議過去的成績」，不再重複插一行
+        return html, (html != orig)
     try:
         with open(BACKTEST_HTML, encoding='utf-8') as f:
             bt = _backtest_0050(f.read())
@@ -587,7 +589,7 @@ SEO_ANCHOR = '<link rel="manifest" href="manifest.webmanifest">'
 SEO_JSONLD = (
     '<script type="application/ld+json">{"@context":"https://schema.org",'
     '"@type":"WebApplication","name":"Stock Tracker",'
-    '"url":"https://stocktracker-tw.github.io/market-dashboard/",'
+    '"url":"https://kajo-u8s.github.io/stock-tracker/",'
     '"applicationCategory":"FinanceApplication","operatingSystem":"Web",'
     '"inLanguage":"zh-Hant",'
     '"description":"幾十項指標壓成一個 0–100 台股進場分數，每日自動更新。'
@@ -835,7 +837,7 @@ def patch_zoomlock(html):
 # --- canonical + 缺漏的 meta description ------------------------------------
 # 各頁都沒有 rel=canonical（同內容可能以不同 URL 被收錄、分散權重）；
 # backtest / rec_backtest 連 meta description 都沒有 → 搜尋結果摘要隨機抓字。
-BASE_URL = 'https://stocktracker-tw.github.io/market-dashboard/'
+BASE_URL = 'https://kajo-u8s.github.io/stock-tracker/'
 CANON_RE = re.compile(r'<link rel="canonical"[^>]*>')
 PAGE_DESC = {
     'backtest.html':
@@ -1026,8 +1028,8 @@ def patch_desc(html, fname):
 STOCKLINK_ANCHOR = '<h1>個股進場分數 <span class="muted">推薦 + 自選 + 搜尋</span></h1>'
 STOCKLINK_HTML = (
     '<a href="stock/" style="display:block;margin:10px 0 4px;padding:11px 14px;'
-    'background:rgba(91,156,255,.1);border:1px solid rgba(91,156,255,.35);'
-    'border-radius:12px;color:#cfe0ff;text-decoration:none;font-size:13.5px">'
+    'background:rgba(36,120,200,.08);border:1px solid rgba(36,120,200,.4);'
+    'border-radius:12px;color:#1d5c9e;text-decoration:none;font-size:13.5px">'
     '🔥 熱門台股進場分數一覽（台積電、鴻海、聯發科…）→</a>'
 )
 
